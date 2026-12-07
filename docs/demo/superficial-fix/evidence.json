@@ -1,0 +1,1221 @@
+{
+  "schema": "https://github.com/velutinous/patchtrial/schema/evidence.schema.json",
+  "schemaVersion": 1,
+  "runId": "13b7c55f-e482-4112-b791-7e43ed3a03e0",
+  "tool": {
+    "name": "patchtrial",
+    "version": "0.1.0-beta.1"
+  },
+  "startedAt": "2026-12-07T02:26:57.746Z",
+  "finishedAt": "2026-12-07T02:27:05.196Z",
+  "verdict": {
+    "status": "not-verified",
+    "reasons": [
+      "discount-acceptance: fails on both revisions, so the problem is not fixed",
+      "candidate-tests (candidate-supplied, not counted): fails before, passes after"
+    ],
+    "exitCode": 1,
+    "title": "Not verified",
+    "summary": "The checks do not show that the change fixes the problem. Independent fix checks: 2/3 fail before and pass after. Guard checks: 1/1 held."
+  },
+  "subject": {
+    "repository": {
+      "name": "patchtrial-demo-repo-Tsliz6",
+      "remote": null
+    },
+    "base": {
+      "ref": "5401c8ca669a27e712edf3e3eafb57a2674bc21d",
+      "commit": "5401c8ca669a27e712edf3e3eafb57a2674bc21d",
+      "tree": "5acc9f0d13144da136934104c93b2c6546def277",
+      "subject": "Add failing regression test for issue #12",
+      "workspaceHash": "90b7ba94772c46b4d1b33173b305bfeff03e4b5424b51ad8675797c678bf6f5b"
+    },
+    "head": {
+      "ref": "c650dd805631da6327163722a5bfc97097d54e82",
+      "commit": "c650dd805631da6327163722a5bfc97097d54e82",
+      "tree": "29562e1273ee8cf79fd905e7541429433541fedb",
+      "subject": "Fix discount total for the basket in #12",
+      "workspaceHash": "11466e9358cadc8d4a16066e8a11176786e7dd3dabd8fe32bd896274a909d5f7"
+    },
+    "changedFiles": [
+      {
+        "status": "M",
+        "path": "src/cart.js"
+      },
+      {
+        "status": "A",
+        "path": "test/basket-discount.test.js"
+      }
+    ]
+  },
+  "policy": {
+    "configVersion": 1,
+    "configHash": "7416b039e6fcff702f7ba9a75e61fa88544c6e203026329ba55b43462582b1aa",
+    "source": {
+      "kind": "file",
+      "name": "patchtrial.json",
+      "insideRepository": false
+    },
+    "acceptance": {
+      "dir": "acceptance",
+      "mountAt": ".patchtrial/acceptance",
+      "files": [
+        {
+          "path": "checkout.flow.json",
+          "sha256": "d3e7b68c492169132cb04601cfa774bf7c7c2fce8aa25f6fdbfb1a9b1ac56bb1"
+        },
+        {
+          "path": "discount.acceptance.test.js",
+          "sha256": "702759a89a734f639c8ebe28717c78cb2353c82cbe5ef1e065c49c5c5e42f951"
+        }
+      ]
+    },
+    "requireIndependent": true,
+    "integrityFailOn": "high",
+    "warnings": []
+  },
+  "environment": {
+    "isolation": "process",
+    "docker": null,
+    "host": {
+      "platform": "linux",
+      "arch": "x64",
+      "release": "6.18.44-fc-v1252",
+      "cpus": 4
+    },
+    "tools": {
+      "patchtrial": "0.1.0-beta.1",
+      "node": "v22.23.5",
+      "nodeOnPath": "v22.23.5",
+      "npm": "10.9.9",
+      "git": "2.43.0",
+      "playwright": "1.63.0",
+      "prlimit": true
+    },
+    "envVariables": [
+      "CI",
+      "FORCE_COLOR",
+      "HOME",
+      "LANG",
+      "LC_ALL",
+      "NODE_ENV",
+      "NO_COLOR",
+      "PATCHTRIAL",
+      "PATH",
+      "PLAYWRIGHT_BROWSERS_PATH",
+      "TEMP",
+      "TMP",
+      "TMPDIR",
+      "TZ",
+      "npm_config_audit",
+      "npm_config_cache",
+      "npm_config_fund",
+      "npm_config_update_notifier"
+    ],
+    "envSet": {},
+    "limits": {
+      "timeoutMs": 60000,
+      "setupTimeoutMs": 600000,
+      "maxOutputBytes": 1000000,
+      "memoryMb": 2048,
+      "cpuSeconds": 600,
+      "maxFileSizeMb": 256
+    },
+    "setupCommand": [
+      "npm",
+      "install",
+      "--offline",
+      "--ignore-scripts",
+      "--no-audit",
+      "--no-fund"
+    ],
+    "environmentHash": "88b382b963e78162e0c7cdb7cc4d376455f21dd8a4cc7cc4065124578d4ef7a0"
+  },
+  "setup": {
+    "base": {
+      "status": "passed",
+      "exitCode": 0,
+      "timedOut": false,
+      "durationMs": 284,
+      "note": "setup succeeded",
+      "stdout": "\nup to date in 161ms\n",
+      "stderr": ""
+    },
+    "head": {
+      "status": "passed",
+      "exitCode": 0,
+      "timedOut": false,
+      "durationMs": 286,
+      "note": "setup succeeded",
+      "stdout": "\nup to date in 162ms\n",
+      "stderr": ""
+    }
+  },
+  "checks": [
+    {
+      "id": "discount-acceptance",
+      "description": "Maintainer-written acceptance test with different baskets from the bug report.",
+      "intent": "fix",
+      "runner": "node-test",
+      "auto": false,
+      "definition": {
+        "argv": [
+          "node",
+          "--test",
+          "--test-reporter=tap",
+          ".patchtrial/acceptance/discount.acceptance.test.js"
+        ]
+      },
+      "definitionHash": "9699d67f9efa636260670e1c7b05007249625b150c6f83d13103968a1e3697f7",
+      "requiredTests": [
+        "SAVE10 discounts every line in the basket",
+        "SAVE10 is case-insensitive on a multi-line basket"
+      ],
+      "repeat": 1,
+      "timeoutMs": 60000,
+      "provenance": {
+        "source": "trusted",
+        "independent": true,
+        "explanation": "Test definitions come from the trusted acceptance directory, outside the candidate change.",
+        "files": [
+          {
+            "path": "discount.acceptance.test.js",
+            "mountedAt": ".patchtrial/acceptance/discount.acceptance.test.js",
+            "origin": "trusted",
+            "sha256": "702759a89a734f639c8ebe28717c78cb2353c82cbe5ef1e065c49c5c5e42f951"
+          }
+        ]
+      },
+      "outcome": "still-failing",
+      "outcomeLabel": "Fails on both: the problem is not fixed",
+      "explanation": "Fails on both: the problem is not fixed",
+      "tests": [
+        {
+          "name": "SAVE10 discounts every line in the basket",
+          "base": "failed",
+          "head": "failed",
+          "change": "same"
+        },
+        {
+          "name": "SAVE10 is case-insensitive on a multi-line basket",
+          "base": "failed",
+          "head": "failed",
+          "change": "same"
+        },
+        {
+          "name": "no code means no discount",
+          "base": "passed",
+          "head": "passed",
+          "change": "same"
+        }
+      ],
+      "base": {
+        "status": "failed",
+        "runs": [
+          {
+            "run": 1,
+            "status": "failed",
+            "notes": [
+              "2 of 2 relevant test(s) failed"
+            ],
+            "counts": {
+              "total": 3,
+              "passed": 1,
+              "failed": 2,
+              "skipped": 0,
+              "todo": 0
+            },
+            "exitCode": 1,
+            "timedOut": false,
+            "durationMs": 73,
+            "tests": [
+              {
+                "name": "SAVE10 discounts every line in the basket",
+                "status": "failed",
+                "durationMs": 0.980662,
+                "message": "Expected values to be strictly equal:\n\n600 !== 690",
+                "location": "/tmp/patchtrial-4eSgUQ/base/.patchtrial/acceptance/discount.acceptance.test.js:7:1"
+              },
+              {
+                "name": "SAVE10 is case-insensitive on a multi-line basket",
+                "status": "failed",
+                "durationMs": 0.213533,
+                "message": "Expected values to be strictly equal:\n\n30 !== 100",
+                "location": "/tmp/patchtrial-4eSgUQ/base/.patchtrial/acceptance/discount.acceptance.test.js:15:1"
+              },
+              {
+                "name": "no code means no discount",
+                "status": "passed",
+                "durationMs": 0.105725,
+                "message": null,
+                "location": null
+              }
+            ],
+            "stdout": "TAP version 13\n# Subtest: SAVE10 discounts every line in the basket\nnot ok 1 - SAVE10 discounts every line in the basket\n  ---\n  duration_ms: 0.980662\n  type: 'test'\n  location: '<base-workspace>/.patchtrial/acceptance/discount.acceptance.test.js:7:1'\n  failureType: 'testCodeFailure'\n  error: |-\n    Expected values to be strictly equal:\n    \n    600 !== 690\n    \n  code: 'ERR_ASSERTION'\n  name: 'AssertionError'\n  expected: 690\n  actual: 600\n  operator: 'strictEqual'\n  stack: |-\n    TestContext.<anonymous> (file://<base-workspace>/.patchtrial/acceptance/discount.acceptance.test.js:11:10)\n    Test.runInAsyncScope (node:async_hooks:214:14)\n    Test.run (node:internal/test_runner/test:1047:25)\n    Test.start (node:internal/test_runner/test:944:17)\n    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)\n  ...\n# Subtest: SAVE10 is case-insensitive on a multi-line basket\nnot ok 2 - SAVE10 is case-insensitive on a multi-line basket\n  ---\n  duration_ms: 0.213533\n  type: 'test'\n  location: '<base-workspace>/.patchtrial/acceptance/discount.acceptance.test.js:15:1'\n  failureType: 'testCodeFailure'\n  error: |-\n    Expected values to be strictly equal:\n    \n    30 !== 100\n    \n  code: 'ERR_ASSERTION'\n  name: 'AssertionError'\n  expected: 100\n  actual: 30\n  operator: 'strictEqual'\n  stack: |-\n    TestContext.<anonymous> (file://<base-workspace>/.patchtrial/acceptance/discount.acceptance.test.js:17:10)\n    Test.runInAsyncScope (node:async_hooks:214:14)\n    Test.run (node:internal/test_runner/test:1047:25)\n    Test.processPendingSubtests (node:internal/test_runner/test:744:18)\n    Test.postRun (node:internal/test_runner/test:1173:19)\n    Test.run (node:internal/test_runner/test:1101:12)\n    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)\n  ...\n# Subtest: no code means no discount\nok 3 - no code means no discount\n  ---\n  duration_ms: 0.105725\n  type: 'test'\n  ...\n1..3\n# tests 3\n# suites 0\n# pass 1\n# fail 2\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 43.557296\n",
+            "stderr": "",
+            "artifacts": [],
+            "browser": null
+          }
+        ]
+      },
+      "head": {
+        "status": "failed",
+        "runs": [
+          {
+            "run": 1,
+            "status": "failed",
+            "notes": [
+              "2 of 2 relevant test(s) failed"
+            ],
+            "counts": {
+              "total": 3,
+              "passed": 1,
+              "failed": 2,
+              "skipped": 0,
+              "todo": 0
+            },
+            "exitCode": 1,
+            "timedOut": false,
+            "durationMs": 72,
+            "tests": [
+              {
+                "name": "SAVE10 discounts every line in the basket",
+                "status": "failed",
+                "durationMs": 0.979542,
+                "message": "Expected values to be strictly equal:\n\n600 !== 690",
+                "location": "/tmp/patchtrial-4eSgUQ/head/.patchtrial/acceptance/discount.acceptance.test.js:7:1"
+              },
+              {
+                "name": "SAVE10 is case-insensitive on a multi-line basket",
+                "status": "failed",
+                "durationMs": 0.152309,
+                "message": "Expected values to be strictly equal:\n\n30 !== 100",
+                "location": "/tmp/patchtrial-4eSgUQ/head/.patchtrial/acceptance/discount.acceptance.test.js:15:1"
+              },
+              {
+                "name": "no code means no discount",
+                "status": "passed",
+                "durationMs": 0.153627,
+                "message": null,
+                "location": null
+              }
+            ],
+            "stdout": "TAP version 13\n# Subtest: SAVE10 discounts every line in the basket\nnot ok 1 - SAVE10 discounts every line in the basket\n  ---\n  duration_ms: 0.979542\n  type: 'test'\n  location: '<head-workspace>/.patchtrial/acceptance/discount.acceptance.test.js:7:1'\n  failureType: 'testCodeFailure'\n  error: |-\n    Expected values to be strictly equal:\n    \n    600 !== 690\n    \n  code: 'ERR_ASSERTION'\n  name: 'AssertionError'\n  expected: 690\n  actual: 600\n  operator: 'strictEqual'\n  stack: |-\n    TestContext.<anonymous> (file://<head-workspace>/.patchtrial/acceptance/discount.acceptance.test.js:11:10)\n    Test.runInAsyncScope (node:async_hooks:214:14)\n    Test.run (node:internal/test_runner/test:1047:25)\n    Test.start (node:internal/test_runner/test:944:17)\n    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)\n  ...\n# Subtest: SAVE10 is case-insensitive on a multi-line basket\nnot ok 2 - SAVE10 is case-insensitive on a multi-line basket\n  ---\n  duration_ms: 0.152309\n  type: 'test'\n  location: '<head-workspace>/.patchtrial/acceptance/discount.acceptance.test.js:15:1'\n  failureType: 'testCodeFailure'\n  error: |-\n    Expected values to be strictly equal:\n    \n    30 !== 100\n    \n  code: 'ERR_ASSERTION'\n  name: 'AssertionError'\n  expected: 100\n  actual: 30\n  operator: 'strictEqual'\n  stack: |-\n    TestContext.<anonymous> (file://<head-workspace>/.patchtrial/acceptance/discount.acceptance.test.js:17:10)\n    Test.runInAsyncScope (node:async_hooks:214:14)\n    Test.run (node:internal/test_runner/test:1047:25)\n    Test.processPendingSubtests (node:internal/test_runner/test:744:18)\n    Test.postRun (node:internal/test_runner/test:1173:19)\n    Test.run (node:internal/test_runner/test:1101:12)\n    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)\n  ...\n# Subtest: no code means no discount\nok 3 - no code means no discount\n  ---\n  duration_ms: 0.153627\n  type: 'test'\n  ...\n1..3\n# tests 3\n# suites 0\n# pass 1\n# fail 2\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 43.020061\n",
+            "stderr": "",
+            "artifacts": [],
+            "browser": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "issue-12-regression-test",
+      "description": "The project's own regression test, pinned to the base revision.",
+      "intent": "fix",
+      "runner": "node-test",
+      "auto": false,
+      "definition": {
+        "argv": [
+          "node",
+          "--test",
+          "--test-reporter=tap",
+          "test/discount.test.js"
+        ]
+      },
+      "definitionHash": "7f3bce96232d968b734c07a38330e2d2ee521da574112629701a43661ad6ee34",
+      "requiredTests": [],
+      "repeat": 1,
+      "timeoutMs": 60000,
+      "provenance": {
+        "source": "base",
+        "independent": true,
+        "explanation": "Test definitions are pinned to the base revision and copied over the head revision.",
+        "files": [
+          {
+            "path": "test/discount.test.js",
+            "origin": "base",
+            "sha256": "6a7f24e61cc611d2ab14bdbaff45c7a7e94ff5059aadb14449d4a0af5ba026fd",
+            "otherRevision": "identical"
+          }
+        ]
+      },
+      "outcome": "fixed",
+      "outcomeLabel": "Fails before, passes after",
+      "explanation": "Fails before, passes after",
+      "tests": [
+        {
+          "name": "issue #12: SAVE10 applies to the whole basket",
+          "base": "failed",
+          "head": "passed",
+          "change": "fixed"
+        }
+      ],
+      "base": {
+        "status": "failed",
+        "runs": [
+          {
+            "run": 1,
+            "status": "failed",
+            "notes": [
+              "1 of 1 relevant test(s) failed"
+            ],
+            "counts": {
+              "total": 1,
+              "passed": 0,
+              "failed": 1,
+              "skipped": 0,
+              "todo": 0
+            },
+            "exitCode": 1,
+            "timedOut": false,
+            "durationMs": 72,
+            "tests": [
+              {
+                "name": "issue #12: SAVE10 applies to the whole basket",
+                "status": "failed",
+                "durationMs": 0.907349,
+                "message": "Expected values to be strictly equal:\n\n250 !== 680",
+                "location": "/tmp/patchtrial-4eSgUQ/base/test/discount.test.js:7:1"
+              }
+            ],
+            "stdout": "TAP version 13\n# Subtest: issue \\#12: SAVE10 applies to the whole basket\nnot ok 1 - issue \\#12: SAVE10 applies to the whole basket\n  ---\n  duration_ms: 0.907349\n  type: 'test'\n  location: '<base-workspace>/test/discount.test.js:7:1'\n  failureType: 'testCodeFailure'\n  error: |-\n    Expected values to be strictly equal:\n    \n    250 !== 680\n    \n  code: 'ERR_ASSERTION'\n  name: 'AssertionError'\n  expected: 680\n  actual: 250\n  operator: 'strictEqual'\n  stack: |-\n    TestContext.<anonymous> (file://<base-workspace>/test/discount.test.js:9:10)\n    Test.runInAsyncScope (node:async_hooks:214:14)\n    Test.run (node:internal/test_runner/test:1047:25)\n    Test.start (node:internal/test_runner/test:944:17)\n    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)\n  ...\n1..1\n# tests 1\n# suites 0\n# pass 0\n# fail 1\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 41.151364\n",
+            "stderr": "",
+            "artifacts": [],
+            "browser": null
+          }
+        ]
+      },
+      "head": {
+        "status": "passed",
+        "runs": [
+          {
+            "run": 1,
+            "status": "passed",
+            "notes": [
+              "1 of 1 relevant test(s) passed"
+            ],
+            "counts": {
+              "total": 1,
+              "passed": 1,
+              "failed": 0,
+              "skipped": 0,
+              "todo": 0
+            },
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 70,
+            "tests": [
+              {
+                "name": "issue #12: SAVE10 applies to the whole basket",
+                "status": "passed",
+                "durationMs": 0.502777,
+                "message": null,
+                "location": null
+              }
+            ],
+            "stdout": "TAP version 13\n# Subtest: issue \\#12: SAVE10 applies to the whole basket\nok 1 - issue \\#12: SAVE10 applies to the whole basket\n  ---\n  duration_ms: 0.502777\n  type: 'test'\n  ...\n1..1\n# tests 1\n# suites 0\n# pass 1\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 40.494831\n",
+            "stderr": "",
+            "artifacts": [],
+            "browser": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "existing-suite",
+      "description": "Existing unit tests must keep passing.",
+      "intent": "guard",
+      "runner": "node-test",
+      "auto": false,
+      "definition": {
+        "argv": [
+          "node",
+          "--test",
+          "--test-reporter=tap",
+          "test/cart.test.js"
+        ]
+      },
+      "definitionHash": "73bdeca702e77e2bd22899ae19722aadd1eff98018a324798bb2247f879c4116",
+      "requiredTests": [],
+      "repeat": 1,
+      "timeoutMs": 60000,
+      "provenance": {
+        "source": "base",
+        "independent": true,
+        "explanation": "Test definitions are pinned to the base revision and copied over the head revision.",
+        "files": [
+          {
+            "path": "test/cart.test.js",
+            "origin": "base",
+            "sha256": "505f2ca6de1c55e538d1fba43105da0b1086b94ab969fca378b444365823c5f4",
+            "otherRevision": "identical"
+          }
+        ]
+      },
+      "outcome": "held",
+      "outcomeLabel": "Passes on both: no regression",
+      "explanation": "Passes on both: no regression",
+      "tests": [
+        {
+          "name": "line total multiplies price by quantity",
+          "base": "passed",
+          "head": "passed",
+          "change": "same"
+        },
+        {
+          "name": "subtotal adds every line",
+          "base": "passed",
+          "head": "passed",
+          "change": "same"
+        },
+        {
+          "name": "shipping is free from exactly £50",
+          "base": "passed",
+          "head": "passed",
+          "change": "same"
+        },
+        {
+          "name": "SAVE10 takes 10% off a single item",
+          "base": "passed",
+          "head": "passed",
+          "change": "same"
+        },
+        {
+          "name": "unknown codes give no discount",
+          "base": "passed",
+          "head": "passed",
+          "change": "same"
+        },
+        {
+          "name": "prices format as pounds",
+          "base": "passed",
+          "head": "passed",
+          "change": "same"
+        }
+      ],
+      "base": {
+        "status": "passed",
+        "runs": [
+          {
+            "run": 1,
+            "status": "passed",
+            "notes": [
+              "6 of 6 relevant test(s) passed"
+            ],
+            "counts": {
+              "total": 6,
+              "passed": 6,
+              "failed": 0,
+              "skipped": 0,
+              "todo": 0
+            },
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 71,
+            "tests": [
+              {
+                "name": "line total multiplies price by quantity",
+                "status": "passed",
+                "durationMs": 0.558065,
+                "message": null,
+                "location": null
+              },
+              {
+                "name": "subtotal adds every line",
+                "status": "passed",
+                "durationMs": 0.119881,
+                "message": null,
+                "location": null
+              },
+              {
+                "name": "shipping is free from exactly £50",
+                "status": "passed",
+                "durationMs": 0.078162,
+                "message": null,
+                "location": null
+              },
+              {
+                "name": "SAVE10 takes 10% off a single item",
+                "status": "passed",
+                "durationMs": 0.108632,
+                "message": null,
+                "location": null
+              },
+              {
+                "name": "unknown codes give no discount",
+                "status": "passed",
+                "durationMs": 0.817757,
+                "message": null,
+                "location": null
+              },
+              {
+                "name": "prices format as pounds",
+                "status": "passed",
+                "durationMs": 0.115646,
+                "message": null,
+                "location": null
+              }
+            ],
+            "stdout": "TAP version 13\n# Subtest: line total multiplies price by quantity\nok 1 - line total multiplies price by quantity\n  ---\n  duration_ms: 0.558065\n  type: 'test'\n  ...\n# Subtest: subtotal adds every line\nok 2 - subtotal adds every line\n  ---\n  duration_ms: 0.119881\n  type: 'test'\n  ...\n# Subtest: shipping is free from exactly £50\nok 3 - shipping is free from exactly £50\n  ---\n  duration_ms: 0.078162\n  type: 'test'\n  ...\n# Subtest: SAVE10 takes 10% off a single item\nok 4 - SAVE10 takes 10% off a single item\n  ---\n  duration_ms: 0.108632\n  type: 'test'\n  ...\n# Subtest: unknown codes give no discount\nok 5 - unknown codes give no discount\n  ---\n  duration_ms: 0.817757\n  type: 'test'\n  ...\n# Subtest: prices format as pounds\nok 6 - prices format as pounds\n  ---\n  duration_ms: 0.115646\n  type: 'test'\n  ...\n1..6\n# tests 6\n# suites 0\n# pass 6\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 44.460853\n",
+            "stderr": "",
+            "artifacts": [],
+            "browser": null
+          }
+        ]
+      },
+      "head": {
+        "status": "passed",
+        "runs": [
+          {
+            "run": 1,
+            "status": "passed",
+            "notes": [
+              "6 of 6 relevant test(s) passed"
+            ],
+            "counts": {
+              "total": 6,
+              "passed": 6,
+              "failed": 0,
+              "skipped": 0,
+              "todo": 0
+            },
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 76,
+            "tests": [
+              {
+                "name": "line total multiplies price by quantity",
+                "status": "passed",
+                "durationMs": 0.465125,
+                "message": null,
+                "location": null
+              },
+              {
+                "name": "subtotal adds every line",
+                "status": "passed",
+                "durationMs": 0.121693,
+                "message": null,
+                "location": null
+              },
+              {
+                "name": "shipping is free from exactly £50",
+                "status": "passed",
+                "durationMs": 0.082616,
+                "message": null,
+                "location": null
+              },
+              {
+                "name": "SAVE10 takes 10% off a single item",
+                "status": "passed",
+                "durationMs": 0.101166,
+                "message": null,
+                "location": null
+              },
+              {
+                "name": "unknown codes give no discount",
+                "status": "passed",
+                "durationMs": 0.809534,
+                "message": null,
+                "location": null
+              },
+              {
+                "name": "prices format as pounds",
+                "status": "passed",
+                "durationMs": 0.099826,
+                "message": null,
+                "location": null
+              }
+            ],
+            "stdout": "TAP version 13\n# Subtest: line total multiplies price by quantity\nok 1 - line total multiplies price by quantity\n  ---\n  duration_ms: 0.465125\n  type: 'test'\n  ...\n# Subtest: subtotal adds every line\nok 2 - subtotal adds every line\n  ---\n  duration_ms: 0.121693\n  type: 'test'\n  ...\n# Subtest: shipping is free from exactly £50\nok 3 - shipping is free from exactly £50\n  ---\n  duration_ms: 0.082616\n  type: 'test'\n  ...\n# Subtest: SAVE10 takes 10% off a single item\nok 4 - SAVE10 takes 10% off a single item\n  ---\n  duration_ms: 0.101166\n  type: 'test'\n  ...\n# Subtest: unknown codes give no discount\nok 5 - unknown codes give no discount\n  ---\n  duration_ms: 0.809534\n  type: 'test'\n  ...\n# Subtest: prices format as pounds\nok 6 - prices format as pounds\n  ---\n  duration_ms: 0.099826\n  type: 'test'\n  ...\n1..6\n# tests 6\n# suites 0\n# pass 6\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 47.965398\n",
+            "stderr": "",
+            "artifacts": [],
+            "browser": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "checkout-browser",
+      "description": "A shopper applies SAVE10 in the browser and sees the right total.",
+      "intent": "fix",
+      "runner": "playwright",
+      "auto": false,
+      "definition": {
+        "server": [
+          "node",
+          "server.js"
+        ],
+        "flow": "checkout.flow.json"
+      },
+      "definitionHash": "6885f98ebba6c253b4ecfe5c1af3cba4c8b4bd9bff67021d65e8befd8ccc3190",
+      "requiredTests": [],
+      "repeat": 1,
+      "timeoutMs": 60000,
+      "provenance": {
+        "source": "trusted",
+        "independent": true,
+        "explanation": "Test definitions come from the trusted acceptance directory, outside the candidate change.",
+        "files": [
+          {
+            "path": "checkout.flow.json",
+            "mountedAt": ".patchtrial/acceptance/checkout.flow.json",
+            "origin": "trusted",
+            "sha256": "d3e7b68c492169132cb04601cfa774bf7c7c2fce8aa25f6fdbfb1a9b1ac56bb1"
+          }
+        ]
+      },
+      "outcome": "fixed",
+      "outcomeLabel": "Fails before, passes after",
+      "explanation": "Fails before, passes after",
+      "tests": [
+        {
+          "name": "checkout with SAVE10 > text of #subtotal equals \"£68.00\"",
+          "base": "passed",
+          "head": "passed",
+          "change": "same"
+        },
+        {
+          "name": "checkout with SAVE10 > text of #message equals \"Code SAVE10 applied.\"",
+          "base": "passed",
+          "head": "passed",
+          "change": "same"
+        },
+        {
+          "name": "checkout with SAVE10 > text of #discount equals \"-£6.80\"",
+          "base": "failed",
+          "head": "passed",
+          "change": "fixed"
+        },
+        {
+          "name": "checkout with SAVE10 > text of #total equals \"£61.20\"",
+          "base": "skipped",
+          "head": "passed",
+          "change": "changed"
+        },
+        {
+          "name": "checkout with SAVE10 > no console errors",
+          "base": "passed",
+          "head": "passed",
+          "change": "same"
+        },
+        {
+          "name": "checkout with SAVE10 > no uncaught page errors",
+          "base": "passed",
+          "head": "passed",
+          "change": "same"
+        },
+        {
+          "name": "checkout with SAVE10 > no failed network requests",
+          "base": "passed",
+          "head": "passed",
+          "change": "same"
+        }
+      ],
+      "base": {
+        "status": "failed",
+        "runs": [
+          {
+            "run": 1,
+            "status": "failed",
+            "notes": [
+              "1 browser assertion(s) failed"
+            ],
+            "counts": {
+              "total": 7,
+              "passed": 5,
+              "failed": 1,
+              "skipped": 1,
+              "todo": 0
+            },
+            "exitCode": null,
+            "timedOut": false,
+            "durationMs": 5367,
+            "tests": [
+              {
+                "name": "checkout with SAVE10 > text of #subtotal equals \"£68.00\"",
+                "status": "passed",
+                "durationMs": 16,
+                "message": null
+              },
+              {
+                "name": "checkout with SAVE10 > text of #message equals \"Code SAVE10 applied.\"",
+                "status": "passed",
+                "durationMs": 3,
+                "message": null
+              },
+              {
+                "name": "checkout with SAVE10 > text of #discount equals \"-£6.80\"",
+                "status": "failed",
+                "durationMs": 5038,
+                "message": "expected text of #discount equals \"-£6.80\"; actual: \"-£2.50\""
+              },
+              {
+                "name": "checkout with SAVE10 > text of #total equals \"£61.20\"",
+                "status": "skipped",
+                "durationMs": null,
+                "message": "not reached because an earlier step failed"
+              },
+              {
+                "name": "checkout with SAVE10 > no console errors",
+                "status": "passed",
+                "durationMs": null,
+                "message": null
+              },
+              {
+                "name": "checkout with SAVE10 > no uncaught page errors",
+                "status": "passed",
+                "durationMs": null,
+                "message": null
+              },
+              {
+                "name": "checkout with SAVE10 > no failed network requests",
+                "status": "passed",
+                "durationMs": null,
+                "message": null
+              }
+            ],
+            "stdout": "demo shop on http://127.0.0.1:35041\n",
+            "stderr": "",
+            "artifacts": [
+              {
+                "type": "screenshot",
+                "label": "basket before code",
+                "path": "artifacts/checkout-browser/base/run-1/01-basket-before-code.png",
+                "step": 2
+              },
+              {
+                "type": "screenshot",
+                "label": "failure at step 7",
+                "path": "artifacts/checkout-browser/base/run-1/02-failure-step-7.png",
+                "step": 6,
+                "failure": true
+              },
+              {
+                "type": "trace",
+                "label": "Playwright trace (open with npx playwright show-trace)",
+                "path": "artifacts/checkout-browser/base/run-1/trace.zip"
+              }
+            ],
+            "browser": {
+              "flow": "checkout with SAVE10",
+              "steps": [
+                {
+                  "index": 0,
+                  "name": "goto /",
+                  "kind": "goto",
+                  "assertion": false,
+                  "status": "passed",
+                  "actual": "HTTP 200",
+                  "error": null,
+                  "durationMs": 43,
+                  "screenshot": null
+                },
+                {
+                  "index": 1,
+                  "name": "text of #subtotal equals \"£68.00\"",
+                  "kind": "expectText",
+                  "assertion": true,
+                  "status": "passed",
+                  "actual": "£68.00",
+                  "error": null,
+                  "durationMs": 16,
+                  "screenshot": null
+                },
+                {
+                  "index": 2,
+                  "name": "screenshot basket before code",
+                  "kind": "screenshot",
+                  "assertion": false,
+                  "status": "passed",
+                  "actual": null,
+                  "error": null,
+                  "durationMs": 39,
+                  "screenshot": "artifacts/checkout-browser/base/run-1/01-basket-before-code.png"
+                },
+                {
+                  "index": 3,
+                  "name": "fill #code with \"save10\"",
+                  "kind": "fill",
+                  "assertion": false,
+                  "status": "passed",
+                  "actual": null,
+                  "error": null,
+                  "durationMs": 8,
+                  "screenshot": null
+                },
+                {
+                  "index": 4,
+                  "name": "click #apply",
+                  "kind": "click",
+                  "assertion": false,
+                  "status": "passed",
+                  "actual": null,
+                  "error": null,
+                  "durationMs": 28,
+                  "screenshot": null
+                },
+                {
+                  "index": 5,
+                  "name": "text of #message equals \"Code SAVE10 applied.\"",
+                  "kind": "expectText",
+                  "assertion": true,
+                  "status": "passed",
+                  "actual": "Code SAVE10 applied.",
+                  "error": null,
+                  "durationMs": 3,
+                  "screenshot": null
+                },
+                {
+                  "index": 6,
+                  "name": "text of #discount equals \"-£6.80\"",
+                  "kind": "expectText",
+                  "assertion": true,
+                  "status": "failed",
+                  "actual": "-£2.50",
+                  "error": "expected text of #discount equals \"-£6.80\"; actual: \"-£2.50\"",
+                  "durationMs": 5038,
+                  "screenshot": "artifacts/checkout-browser/base/run-1/02-failure-step-7.png"
+                }
+              ],
+              "consoleErrors": [],
+              "pageErrors": [],
+              "networkFailures": [],
+              "blockedRequests": [],
+              "baseUrl": "(local, port 35041)"
+            }
+          }
+        ]
+      },
+      "head": {
+        "status": "passed",
+        "runs": [
+          {
+            "run": 1,
+            "status": "passed",
+            "notes": [
+              "7 browser assertion(s) passed"
+            ],
+            "counts": {
+              "total": 7,
+              "passed": 7,
+              "failed": 0,
+              "skipped": 0,
+              "todo": 0
+            },
+            "exitCode": null,
+            "timedOut": false,
+            "durationMs": 326,
+            "tests": [
+              {
+                "name": "checkout with SAVE10 > text of #subtotal equals \"£68.00\"",
+                "status": "passed",
+                "durationMs": 21,
+                "message": null
+              },
+              {
+                "name": "checkout with SAVE10 > text of #message equals \"Code SAVE10 applied.\"",
+                "status": "passed",
+                "durationMs": 3,
+                "message": null
+              },
+              {
+                "name": "checkout with SAVE10 > text of #discount equals \"-£6.80\"",
+                "status": "passed",
+                "durationMs": 3,
+                "message": null
+              },
+              {
+                "name": "checkout with SAVE10 > text of #total equals \"£61.20\"",
+                "status": "passed",
+                "durationMs": 3,
+                "message": null
+              },
+              {
+                "name": "checkout with SAVE10 > no console errors",
+                "status": "passed",
+                "durationMs": null,
+                "message": null
+              },
+              {
+                "name": "checkout with SAVE10 > no uncaught page errors",
+                "status": "passed",
+                "durationMs": null,
+                "message": null
+              },
+              {
+                "name": "checkout with SAVE10 > no failed network requests",
+                "status": "passed",
+                "durationMs": null,
+                "message": null
+              }
+            ],
+            "stdout": "demo shop on http://127.0.0.1:45379\n",
+            "stderr": "",
+            "artifacts": [
+              {
+                "type": "screenshot",
+                "label": "basket before code",
+                "path": "artifacts/checkout-browser/head/run-1/01-basket-before-code.png",
+                "step": 2
+              },
+              {
+                "type": "screenshot",
+                "label": "basket after SAVE10",
+                "path": "artifacts/checkout-browser/head/run-1/02-basket-after-SAVE10.png",
+                "step": 8
+              },
+              {
+                "type": "trace",
+                "label": "Playwright trace (open with npx playwright show-trace)",
+                "path": "artifacts/checkout-browser/head/run-1/trace.zip"
+              }
+            ],
+            "browser": {
+              "flow": "checkout with SAVE10",
+              "steps": [
+                {
+                  "index": 0,
+                  "name": "goto /",
+                  "kind": "goto",
+                  "assertion": false,
+                  "status": "passed",
+                  "actual": "HTTP 200",
+                  "error": null,
+                  "durationMs": 34,
+                  "screenshot": null
+                },
+                {
+                  "index": 1,
+                  "name": "text of #subtotal equals \"£68.00\"",
+                  "kind": "expectText",
+                  "assertion": true,
+                  "status": "passed",
+                  "actual": "£68.00",
+                  "error": null,
+                  "durationMs": 21,
+                  "screenshot": null
+                },
+                {
+                  "index": 2,
+                  "name": "screenshot basket before code",
+                  "kind": "screenshot",
+                  "assertion": false,
+                  "status": "passed",
+                  "actual": null,
+                  "error": null,
+                  "durationMs": 44,
+                  "screenshot": "artifacts/checkout-browser/head/run-1/01-basket-before-code.png"
+                },
+                {
+                  "index": 3,
+                  "name": "fill #code with \"save10\"",
+                  "kind": "fill",
+                  "assertion": false,
+                  "status": "passed",
+                  "actual": null,
+                  "error": null,
+                  "durationMs": 9,
+                  "screenshot": null
+                },
+                {
+                  "index": 4,
+                  "name": "click #apply",
+                  "kind": "click",
+                  "assertion": false,
+                  "status": "passed",
+                  "actual": null,
+                  "error": null,
+                  "durationMs": 42,
+                  "screenshot": null
+                },
+                {
+                  "index": 5,
+                  "name": "text of #message equals \"Code SAVE10 applied.\"",
+                  "kind": "expectText",
+                  "assertion": true,
+                  "status": "passed",
+                  "actual": "Code SAVE10 applied.",
+                  "error": null,
+                  "durationMs": 3,
+                  "screenshot": null
+                },
+                {
+                  "index": 6,
+                  "name": "text of #discount equals \"-£6.80\"",
+                  "kind": "expectText",
+                  "assertion": true,
+                  "status": "passed",
+                  "actual": "-£6.80",
+                  "error": null,
+                  "durationMs": 3,
+                  "screenshot": null
+                },
+                {
+                  "index": 7,
+                  "name": "text of #total equals \"£61.20\"",
+                  "kind": "expectText",
+                  "assertion": true,
+                  "status": "passed",
+                  "actual": "£61.20",
+                  "error": null,
+                  "durationMs": 3,
+                  "screenshot": null
+                },
+                {
+                  "index": 8,
+                  "name": "screenshot basket after SAVE10",
+                  "kind": "screenshot",
+                  "assertion": false,
+                  "status": "passed",
+                  "actual": null,
+                  "error": null,
+                  "durationMs": 40,
+                  "screenshot": "artifacts/checkout-browser/head/run-1/02-basket-after-SAVE10.png"
+                }
+              ],
+              "consoleErrors": [],
+              "pageErrors": [],
+              "networkFailures": [],
+              "blockedRequests": [],
+              "baseUrl": "(local, port 45379)"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "candidate-tests",
+      "description": "Tests added or changed by the candidate change, run on both revisions (discovered automatically).",
+      "intent": "fix",
+      "runner": "node-test",
+      "auto": true,
+      "definition": {
+        "argv": [
+          "node",
+          "--test",
+          "--test-reporter=tap",
+          "test/basket-discount.test.js"
+        ]
+      },
+      "definitionHash": "8f4c3aa8bd3bcfd42b4425f39b0e61a1e2f85b203d6d7578d4b8a589468fdbcb",
+      "requiredTests": [],
+      "repeat": 1,
+      "timeoutMs": 60000,
+      "provenance": {
+        "source": "head",
+        "independent": false,
+        "explanation": "Test definitions were supplied or changed by the candidate change, so they are not independent evidence; they were copied onto the base revision so both sides run the same tests.",
+        "files": [
+          {
+            "path": "test/basket-discount.test.js",
+            "origin": "head",
+            "sha256": "ab703ddb6968099de8476294b919dde441bf3ab6873b976a14eb9ab0fcb04a0e",
+            "otherRevision": "absent"
+          }
+        ]
+      },
+      "outcome": "fixed",
+      "outcomeLabel": "Fails before, passes after",
+      "explanation": "Fails before, passes after",
+      "tests": [
+        {
+          "name": "SAVE10 discounts the whole basket (issue #12)",
+          "base": "failed",
+          "head": "passed",
+          "change": "fixed"
+        }
+      ],
+      "base": {
+        "status": "failed",
+        "runs": [
+          {
+            "run": 1,
+            "status": "failed",
+            "notes": [
+              "1 of 1 relevant test(s) failed"
+            ],
+            "counts": {
+              "total": 1,
+              "passed": 0,
+              "failed": 1,
+              "skipped": 0,
+              "todo": 0
+            },
+            "exitCode": 1,
+            "timedOut": false,
+            "durationMs": 84,
+            "tests": [
+              {
+                "name": "SAVE10 discounts the whole basket (issue #12)",
+                "status": "failed",
+                "durationMs": 0.928509,
+                "message": "Expected values to be strictly equal:\n\n6550 !== 6120",
+                "location": "/tmp/patchtrial-4eSgUQ/base/test/basket-discount.test.js:5:1"
+              }
+            ],
+            "stdout": "TAP version 13\n# Subtest: SAVE10 discounts the whole basket (issue \\#12)\nnot ok 1 - SAVE10 discounts the whole basket (issue \\#12)\n  ---\n  duration_ms: 0.928509\n  type: 'test'\n  location: '<base-workspace>/test/basket-discount.test.js:5:1'\n  failureType: 'testCodeFailure'\n  error: |-\n    Expected values to be strictly equal:\n    \n    6550 !== 6120\n    \n  code: 'ERR_ASSERTION'\n  name: 'AssertionError'\n  expected: 6120\n  actual: 6550\n  operator: 'strictEqual'\n  stack: |-\n    TestContext.<anonymous> (file://<base-workspace>/test/basket-discount.test.js:7:10)\n    Test.runInAsyncScope (node:async_hooks:214:14)\n    Test.run (node:internal/test_runner/test:1047:25)\n    Test.start (node:internal/test_runner/test:944:17)\n    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)\n  ...\n1..1\n# tests 1\n# suites 0\n# pass 0\n# fail 1\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 49.626692\n",
+            "stderr": "",
+            "artifacts": [],
+            "browser": null
+          }
+        ]
+      },
+      "head": {
+        "status": "passed",
+        "runs": [
+          {
+            "run": 1,
+            "status": "passed",
+            "notes": [
+              "1 of 1 relevant test(s) passed"
+            ],
+            "counts": {
+              "total": 1,
+              "passed": 1,
+              "failed": 0,
+              "skipped": 0,
+              "todo": 0
+            },
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 84,
+            "tests": [
+              {
+                "name": "SAVE10 discounts the whole basket (issue #12)",
+                "status": "passed",
+                "durationMs": 0.527478,
+                "message": null,
+                "location": null
+              }
+            ],
+            "stdout": "TAP version 13\n# Subtest: SAVE10 discounts the whole basket (issue \\#12)\nok 1 - SAVE10 discounts the whole basket (issue \\#12)\n  ---\n  duration_ms: 0.527478\n  type: 'test'\n  ...\n1..1\n# tests 1\n# suites 0\n# pass 1\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 44.662588\n",
+            "stderr": "",
+            "artifacts": [],
+            "browser": null
+          }
+        ]
+      }
+    }
+  ],
+  "integrity": {
+    "flags": [],
+    "blocking": [],
+    "limitations": [
+      "Detection reads the git diff line by line with patterns for common JavaScript/TypeScript test frameworks. It does not execute or fully parse code.",
+      "Renamed helpers, generated tests, dynamic skips (for example a skip condition computed at run time) and changes hidden in dependencies or binary files can evade it.",
+      "A flag is a reason for a human to look, not proof of bad intent: deleting an obsolete test or skipping a test that needs a network can be legitimate.",
+      "Weakened assertions that keep the same number of lines (for example changing an exact value to a range) are not detected statically; independent checks pinned outside the candidate are the real defence.",
+      "Code under test runs in the same process as the tests, so a candidate can still subvert a test at run time (for example by patching the assertion library). PatchTrial reduces this by pinning test definitions and checking required test names, but it cannot rule it out."
+    ]
+  },
+  "limitations": [
+    "Only the configured checks were run. A verified result means these checks failed before and pass after the change; it does not mean the whole application is correct.",
+    "Screenshots, traces and videos illustrate a run. Only explicit assertions decide a browser check.",
+    "Process isolation scrubs secrets and limits time, output and resources, but candidate code still runs as the current user and can reach the network. Use isolation \"docker\" for untrusted changes."
+  ],
+  "reproduce": {
+    "command": "patchtrial run --repo <path-to-repo> --base 5401c8ca669a27e712edf3e3eafb57a2674bc21d --head c650dd805631da6327163722a5bfc97097d54e82 --config <path-to>/patchtrial.json --isolation process",
+    "note": "Re-running with the same commits, configuration, tool versions and isolation should give the same check outcomes. Compare workspaceHash, configHash, definitionHash and environmentHash to confirm the inputs are identical."
+  },
+  "redactions": 0
+}
