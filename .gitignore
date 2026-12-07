@@ -1,0 +1,5 @@
+node_modules/
+patchtrial-out/
+*.tgz
+dist/
+.DS_Store

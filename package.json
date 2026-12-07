@@ -1,0 +1,58 @@
+{
+  "name": "patchtrial",
+  "version": "0.1.0-beta.1",
+  "description": "Verify that a proposed code change (including one written by an AI agent) actually fixes the reported problem: the same independent checks on base and head, tamper detection, browser evidence and standalone reports.",
+  "license": "MIT",
+  "author": "velutinous (https://github.com/velutinous)",
+  "homepage": "https://github.com/velutinous/patchtrial#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/velutinous/patchtrial.git"
+  },
+  "bugs": {
+    "url": "https://github.com/velutinous/patchtrial/issues"
+  },
+  "keywords": [
+    "verification",
+    "regression-testing",
+    "ai-agents",
+    "code-review",
+    "playwright",
+    "ci",
+    "evidence",
+    "pull-requests"
+  ],
+  "bin": {
+    "patchtrial": "bin/patchtrial.js"
+  },
+  "main": "src/index.js",
+  "files": [
+    "bin/",
+    "src/",
+    "schema/",
+    "action.yml",
+    "README.md",
+    "LICENSE",
+    "THIRD_PARTY_NOTICES.md",
+    "SECURITY.md",
+    "CHANGELOG.md"
+  ],
+  "engines": {
+    "node": ">=20.11"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "demo": "node examples/demo-shop/run-demo.js"
+  },
+  "peerDependencies": {
+    "playwright": ">=1.40.0"
+  },
+  "peerDependenciesMeta": {
+    "playwright": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "playwright": "1.63.0"
+  }
+}

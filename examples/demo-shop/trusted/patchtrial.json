@@ -1,0 +1,46 @@
+{
+  "$schema": "../../../schema/config.schema.json",
+  "version": 1,
+  "description": "Issue #12: the SAVE10 code only discounts the first line of the basket.",
+  "setup": { "command": ["npm", "install", "--offline", "--ignore-scripts", "--no-audit", "--no-fund"], "timeoutMs": 120000 },
+  "acceptance": { "dir": "acceptance" },
+  "candidateTests": { "runner": "node-test" },
+  "checks": [
+    {
+      "id": "discount-acceptance",
+      "description": "Maintainer-written acceptance test with different baskets from the bug report.",
+      "intent": "fix",
+      "runner": "node-test",
+      "source": "trusted",
+      "files": ["discount.acceptance.test.js"],
+      "requiredTests": ["SAVE10 discounts every line in the basket", "SAVE10 is case-insensitive on a multi-line basket"]
+    },
+    {
+      "id": "issue-12-regression-test",
+      "description": "The project's own regression test, pinned to the base revision.",
+      "intent": "fix",
+      "runner": "node-test",
+      "source": "base",
+      "files": ["test/discount.test.js"]
+    },
+    {
+      "id": "existing-suite",
+      "description": "Existing unit tests must keep passing.",
+      "intent": "guard",
+      "runner": "node-test",
+      "source": "base",
+      "files": ["test/cart.test.js"]
+    },
+    {
+      "id": "checkout-browser",
+      "description": "A shopper applies SAVE10 in the browser and sees the right total.",
+      "intent": "fix",
+      "runner": "playwright",
+      "source": "trusted",
+      "server": { "command": ["node", "server.js"], "readyPath": "/" },
+      "flow": "checkout.flow.json",
+      "browser": { "trace": true, "video": false }
+    }
+  ],
+  "limits": { "timeoutMs": 60000 }
+}

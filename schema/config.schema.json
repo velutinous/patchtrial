@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/velutinous/patchtrial/main/schema/config.schema.json",
+  "title": "PatchTrial verification policy",
+  "type": "object",
+  "required": ["version", "checks"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "version": { "const": 1 },
+    "description": { "type": "string" },
+    "setup": { "type": "object", "required": ["command"], "additionalProperties": false, "properties": { "command": { "$ref": "#/$defs/argv" }, "timeoutMs": { "type": "number", "exclusiveMinimum": 0 } } },
+    "acceptance": { "type": "object", "additionalProperties": false, "properties": { "dir": { "$ref": "#/$defs/relpath" }, "mountAt": { "$ref": "#/$defs/relpath" } } },
+    "candidateTests": { "type": "object", "required": ["runner"], "additionalProperties": false, "properties": { "runner": { "const": "node-test" }, "timeoutMs": { "type": "number" }, "args": { "type": "array", "items": { "type": "string" } } } },
+    "limits": { "type": "object", "additionalProperties": false, "properties": {
+      "timeoutMs": { "type": "number", "exclusiveMinimum": 0 }, "setupTimeoutMs": { "type": "number", "exclusiveMinimum": 0 },
+      "maxOutputBytes": { "type": "number", "exclusiveMinimum": 0 }, "memoryMb": { "type": "number", "exclusiveMinimum": 0 },
+      "cpuSeconds": { "type": "number", "exclusiveMinimum": 0 }, "maxFileSizeMb": { "type": "number", "exclusiveMinimum": 0 } } },
+    "env": { "type": "object", "additionalProperties": false, "properties": { "pass": { "type": "array", "items": { "type": "string" } }, "set": { "type": "object", "additionalProperties": { "type": "string" } } } },
+    "isolation": { "enum": ["process", "docker"] },
+    "docker": { "type": "object", "properties": { "image": { "type": "string" }, "setupNetwork": { "type": "string" }, "checkNetwork": { "type": "string" }, "pidsLimit": { "type": "integer" }, "cpus": { "type": "number" } } },
+    "integrity": { "type": "object", "additionalProperties": false, "properties": { "failOn": { "enum": ["high", "medium", "never"] }, "testGlobs": { "type": "array", "items": { "type": "string" } }, "protectedGlobs": { "type": "array", "items": { "type": "string" } } } },
+    "requireIndependent": { "type": "boolean" },
+    "checks": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/check" } }
+  },
+  "$defs": {
+    "argv": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+    "relpath": { "type": "string", "minLength": 1, "not": { "pattern": "(^/|^[A-Za-z]:|(^|[\\\\/])\\.\\.([\\\\/]|$))" } },
+    "check": {
+      "type": "object",
+      "required": ["id", "runner"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$" },
+        "description": { "type": "string" },
+        "intent": { "enum": ["fix", "guard"], "default": "fix" },
+        "runner": { "enum": ["node-test", "command", "playwright"] },
+        "source": { "enum": ["trusted", "base", "head"], "default": "trusted" },
+        "files": { "type": "array", "items": { "$ref": "#/$defs/relpath" } },
+        "requiredTests": { "type": "array", "items": { "type": "string" } },
+        "timeoutMs": { "type": "number", "exclusiveMinimum": 0 },
+        "repeat": { "type": "integer", "minimum": 1, "maximum": 20 },
+        "args": { "type": "array", "items": { "type": "string" } },
+        "command": { "$ref": "#/$defs/argv" },
+        "results": { "type": "object", "properties": { "format": { "enum": ["tap", "junit", "jest-json", "exit-code"] }, "path": { "$ref": "#/$defs/relpath" } } },
+        "server": { "type": "object", "required": ["command"], "properties": { "command": { "$ref": "#/$defs/argv" }, "readyPath": { "type": "string" }, "readyTimeoutMs": { "type": "number" } } },
+        "flow": { "$ref": "#/$defs/relpath" },
+        "browser": { "type": "object", "properties": { "trace": { "type": "boolean" }, "video": { "type": "boolean" }, "viewport": { "type": "object", "properties": { "width": { "type": "integer" }, "height": { "type": "integer" } } } } }
+      }
+    }
+  }
+}

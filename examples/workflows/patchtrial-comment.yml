@@ -1,0 +1,62 @@
+# Privileged comment job. It never checks out or runs pull request code: it
+# downloads the evidence as DATA, validates it with a trusted copy of PatchTrial,
+# renders escaped Markdown, and posts it. Copy to .github/workflows/.
+name: PatchTrial comment
+
+on:
+  workflow_run:
+    workflows: [PatchTrial]
+    types: [completed]
+
+permissions:
+  actions: read
+  pull-requests: write
+
+jobs:
+  comment:
+    if: github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.conclusion != 'cancelled'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Download evidence (untrusted data)
+        uses: actions/download-artifact@v4
+        with:
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+          path: untrusted
+
+      - name: Trusted copy of PatchTrial (a pinned release, not the pull request)
+        uses: actions/checkout@v4
+        with:
+          repository: velutinous/patchtrial
+          ref: v0.1.0-beta.1
+          persist-credentials: false
+          path: patchtrial
+
+      - name: Validate and render
+        id: render
+        env:
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          node -e "const e = JSON.parse(require('fs').readFileSync('untrusted/patchtrial-evidence/evidence.json', 'utf8')); if (!e.subject || !e.subject.head || e.subject.head.commit !== process.argv[1]) { console.error('evidence is for a different commit'); process.exit(1); }" "$HEAD_SHA"
+          pr=$(head -c 12 untrusted/patchtrial-pr/pr-number.txt | tr -dc '0-9')
+          if [ -z "$pr" ]; then echo "no PR number"; exit 1; fi
+          echo "pr=$pr" >> "$GITHUB_OUTPUT"
+          node patchtrial/bin/patchtrial.js comment untrusted/patchtrial-evidence/evidence.json > body.md
+          printf '\n<!-- patchtrial-comment -->\n' >> body.md
+
+      - name: Check the PR still points at the verified commit, then comment
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ steps.render.outputs.pr }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          REPO: ${{ github.repository }}
+        run: |
+          current=$(gh api "repos/$REPO/pulls/$PR" --jq .head.sha)
+          if [ "$current" != "$HEAD_SHA" ]; then echo "PR $PR moved on; not commenting"; exit 0; fi
+          existing=$(gh api "repos/$REPO/issues/$PR/comments?per_page=100" --jq '[.[] | select(.user.login=="github-actions[bot]" and (.body | contains("<!-- patchtrial-comment -->")))][0].id // empty')
+          if [ -n "$existing" ]; then
+            gh api -X PATCH "repos/$REPO/issues/comments/$existing" -F body=@body.md > /dev/null
+          else
+            gh api -X POST "repos/$REPO/issues/$PR/comments" -F body=@body.md > /dev/null
+          fi

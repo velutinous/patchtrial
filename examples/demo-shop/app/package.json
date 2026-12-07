@@ -1,0 +1,11 @@
+{
+  "name": "demo-shop",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "A tiny shop basket used to demonstrate PatchTrial.",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test"
+  }
+}

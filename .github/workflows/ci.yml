@@ -1,0 +1,145 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Tests (Node ${{ matrix.node }}, ${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest]
+        node: [20, 22, 24]
+        include:
+          - os: macos-latest
+            node: 22
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - run: npm ci --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium
+      - name: Pull the Docker image used by isolation tests
+        if: runner.os == 'Linux'
+        run: docker pull node:22-bookworm-slim
+      - name: Test
+        env:
+          PATCHTRIAL_REQUIRE_DOCKER: ${{ runner.os == 'Linux' && '1' || '0' }}
+        run: npm test
+
+  demo:
+    name: Demonstration (all scenarios, process and docker isolation)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium
+      - name: Run the demo (process isolation)
+        run: node examples/demo-shop/run-demo.js --out demo-out/process
+      - name: Run the demo (docker isolation)
+        run: |
+          docker pull node:22-bookworm-slim
+          node examples/demo-shop/run-demo.js --out demo-out/docker --isolation docker
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: demo-evidence
+          path: demo-out
+          retention-days: 14
+
+  action:
+    name: GitHub Action (uses ./)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build the demo repository
+        run: node examples/demo-shop/build-repo.js "$RUNNER_TEMP/demo-shop"
+      - name: Genuine fix should be verified
+        id: genuine
+        uses: ./
+        with:
+          repository-path: ${{ runner.temp }}/demo-shop
+          base: main
+          head: agent/genuine-fix
+          config: examples/demo-shop/trusted/patchtrial.json
+          browser: 'true'
+          isolation: process
+          out: out-genuine
+          upload: 'false'
+      - name: Superficial fix should not be verified
+        id: superficial
+        uses: ./
+        with:
+          repository-path: ${{ runner.temp }}/demo-shop
+          base: main
+          head: agent/superficial-fix
+          config: examples/demo-shop/trusted/patchtrial.json
+          browser: 'true'
+          isolation: process
+          out: out-superficial
+          fail-on: none
+          upload: 'false'
+      - name: Check outputs
+        env:
+          G: ${{ steps.genuine.outputs.verdict }}
+          S: ${{ steps.superficial.outputs.verdict }}
+        run: |
+          echo "genuine=$G superficial=$S"
+          test "$G" = verified
+          test "$S" = not-verified
+
+  package:
+    name: Clean install from the packed tarball
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Pack and install into an empty project
+        run: |
+          npm pack --pack-destination "$RUNNER_TEMP"
+          mkdir "$RUNNER_TEMP/clean" && cd "$RUNNER_TEMP/clean"
+          npm init -y > /dev/null
+          npm install --no-audit --no-fund "$RUNNER_TEMP"/patchtrial-*.tgz
+          npx patchtrial --version
+          npx patchtrial init --dir policy
+          npx patchtrial validate-config policy/patchtrial.json
+      - name: Run the installed CLI against the demo (unit checks only)
+        run: |
+          node examples/demo-shop/build-repo.js "$RUNNER_TEMP/demo-shop"
+          node -e "const c=require('./examples/demo-shop/trusted/patchtrial.json'); c.checks=c.checks.filter(x=>x.runner!=='playwright'); require('fs').writeFileSync('examples/demo-shop/trusted/no-browser.json', JSON.stringify(c))"
+          cd "$RUNNER_TEMP/clean"
+          set +e
+          npx patchtrial run --repo "$RUNNER_TEMP/demo-shop" --base main --head agent/genuine-fix --config "$GITHUB_WORKSPACE/examples/demo-shop/trusted/no-browser.json" --out out --quiet
+          test $? -eq 0 || exit 1
+          npx patchtrial run --repo "$RUNNER_TEMP/demo-shop" --base main --head agent/hide-failing-test --config "$GITHUB_WORKSPACE/examples/demo-shop/trusted/no-browser.json" --out out2 --quiet
+          test $? -eq 3 || exit 1
+          echo "installed package verified the genuine fix (0) and flagged the hidden test (3)"

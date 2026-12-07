@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demo Shop · Basket</title>
+<link rel="icon" href="/favicon.svg">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<main>
+  <h1>Your basket</h1>
+  <table id="lines"><thead><tr><th>Item</th><th>Price</th><th>Qty</th><th>Total</th></tr></thead><tbody></tbody></table>
+  <form id="promo">
+    <label for="code">Discount code</label>
+    <input id="code" name="code" autocomplete="off" placeholder="e.g. SAVE10">
+    <button id="apply" type="submit">Apply</button>
+  </form>
+  <dl class="totals">
+    <dt>Subtotal</dt><dd id="subtotal"></dd>
+    <dt>Discount</dt><dd id="discount"></dd>
+    <dt>Shipping</dt><dd id="shipping"></dd>
+    <dt class="grand">Total</dt><dd class="grand" id="total"></dd>
+  </dl>
+  <p id="message" role="status"></p>
+</main>
+<script type="module" src="/app.js"></script>
+</body>
+</html>

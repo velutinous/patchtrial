@@ -1,0 +1,6 @@
+{
+  "branch": "agent/environment-failure",
+  "message": "Fix SAVE10 rounding with pence-math (#12)",
+  "expect": "infrastructure-error",
+  "summary": "Probably a correct fix, but it depends on @acme-internal/pence-math, a package from a private registry that the verification environment cannot install, so setup fails."
+}

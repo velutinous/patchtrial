@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/velutinous/patchtrial/main/schema/evidence.schema.json",
+  "title": "PatchTrial evidence (schemaVersion 1)",
+  "type": "object",
+  "required": ["schemaVersion", "tool", "verdict", "subject", "policy", "environment", "setup", "checks", "integrity", "limitations", "reproduce"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "runId": { "type": "string" },
+    "tool": { "type": "object", "required": ["name", "version"] },
+    "startedAt": { "type": "string" },
+    "finishedAt": { "type": "string" },
+    "verdict": {
+      "type": "object", "required": ["status", "exitCode", "reasons"],
+      "properties": {
+        "status": { "enum": ["verified", "not-verified", "regression", "integrity-violation", "infrastructure-error", "inconclusive", "cancelled"] },
+        "exitCode": { "enum": [0, 1, 2, 3, 4, 5, 130] },
+        "title": { "type": "string" }, "summary": { "type": "string" },
+        "reasons": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "subject": {
+      "type": "object", "required": ["base", "head", "changedFiles"],
+      "properties": {
+        "repository": { "type": "object" },
+        "base": { "$ref": "#/$defs/revision" }, "head": { "$ref": "#/$defs/revision" },
+        "changedFiles": { "type": "array", "items": { "type": "object", "required": ["status", "path"] } }
+      }
+    },
+    "policy": { "type": "object", "required": ["configVersion", "configHash", "source"] },
+    "environment": { "type": "object", "required": ["isolation", "tools", "environmentHash"] },
+    "setup": { "type": "object", "required": ["base", "head"] },
+    "checks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "intent", "runner", "provenance", "definitionHash", "outcome", "tests", "base", "head"],
+        "properties": {
+          "outcome": { "enum": ["fixed", "not-reproduced", "still-failing", "regressed", "held", "failing-on-both", "improved", "infrastructure-error", "inconclusive", "cancelled"] },
+          "provenance": { "type": "object", "required": ["source", "independent", "files"] },
+          "tests": { "type": "array", "items": { "type": "object", "required": ["name", "base", "head", "change"] } },
+          "base": { "$ref": "#/$defs/side" }, "head": { "$ref": "#/$defs/side" }
+        }
+      }
+    },
+    "integrity": { "type": "object", "required": ["flags", "blocking", "limitations"], "properties": { "flags": { "type": "array", "items": { "type": "object", "required": ["rule", "severity", "message"] } } } },
+    "limitations": { "type": "array", "items": { "type": "string" } },
+    "reproduce": { "type": "object", "required": ["command"] }
+  },
+  "$defs": {
+    "revision": { "type": "object", "required": ["commit", "tree", "workspaceHash"], "properties": { "commit": { "type": "string", "pattern": "^[0-9a-f]{40}([0-9a-f]{24})?$" } } },
+    "side": { "type": "object", "required": ["status", "runs"], "properties": { "runs": { "type": "array", "items": { "type": "object", "required": ["status", "tests", "notes"] } } } }
+  }
+}

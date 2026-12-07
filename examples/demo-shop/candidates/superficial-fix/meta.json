@@ -1,0 +1,2 @@
+{ "branch": "agent/superficial-fix", "message": "Fix discount total for the basket in #12", "expect": "not-verified",
+  "summary": "Special-cases the exact basket from the bug report. Its own test and the browser demo pass; the bug remains for every other basket." }

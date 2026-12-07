@@ -1,0 +1,2 @@
+{ "branch": "agent/genuine-fix", "message": "Fix SAVE10 so it discounts the whole basket (#12)", "expect": "verified",
+  "summary": "Applies the rate to the basket subtotal instead of the first line, and adds a test." }

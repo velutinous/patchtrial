@@ -1,0 +1,24 @@
+name: Bug report
+description: PatchTrial gave a wrong verdict, crashed, or a report looks wrong
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Do not report security vulnerabilities here; see SECURITY.md.
+  - type: input
+    id: version
+    attributes: { label: PatchTrial version, placeholder: "patchtrial --version" }
+    validations: { required: true }
+  - type: dropdown
+    id: isolation
+    attributes: { label: Isolation mode, options: [process, docker] }
+  - type: textarea
+    id: what
+    attributes: { label: What happened, description: Command, verdict and exit code you got, and what you expected }
+    validations: { required: true }
+  - type: textarea
+    id: repro
+    attributes: { label: Reproduction, description: "A minimal patchtrial.json and repository (or the demo scenario). Remove secrets and private code." }
+  - type: input
+    id: env
+    attributes: { label: Environment, placeholder: "OS, Node version, Playwright version" }

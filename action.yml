@@ -1,0 +1,115 @@
+name: PatchTrial
+description: Run the same independent checks on a base and a head commit and report whether the change really fixes the problem.
+author: velutinous
+branding:
+  icon: check-square
+  color: green
+
+inputs:
+  config:
+    description: Path to a TRUSTED patchtrial.json (for example from a separate checkout of the base branch). Leave empty to read patchtrial.json from the base commit.
+    required: false
+    default: ''
+  repository-path:
+    description: Path to the git checkout that contains both commits.
+    required: false
+    default: '.'
+  base:
+    description: Base commit or ref. Defaults to the pull request base SHA.
+    required: false
+    default: ''
+  head:
+    description: Head commit or ref. Defaults to the pull request head SHA.
+    required: false
+    default: ''
+  isolation:
+    description: process or docker. docker runs checks with no network, dropped capabilities and resource limits.
+    required: false
+    default: docker
+  repeat:
+    description: Run each check this many times per revision to expose flaky results.
+    required: false
+    default: '1'
+  browser:
+    description: Install Playwright and Chromium for browser checks (true/false).
+    required: false
+    default: 'false'
+  out:
+    description: Output directory for evidence and reports.
+    required: false
+    default: patchtrial-out
+  fail-on:
+    description: Fail the step for these verdicts (comma-separated), or "none".
+    required: false
+    default: not-verified,regression,integrity-violation,infrastructure-error,inconclusive
+  upload:
+    description: Upload the evidence folder as a workflow artifact named patchtrial-evidence (true/false).
+    required: false
+    default: 'true'
+
+outputs:
+  verdict:
+    description: verified, not-verified, regression, integrity-violation, infrastructure-error, inconclusive or cancelled
+    value: ${{ steps.run.outputs.verdict }}
+  exit-code:
+    description: PatchTrial's exit code
+    value: ${{ steps.run.outputs.exit-code }}
+  evidence:
+    description: Path to evidence.json
+    value: ${{ steps.run.outputs.evidence }}
+
+runs:
+  using: composite
+  steps:
+    - name: Install Playwright for browser checks
+      if: inputs.browser == 'true'
+      shell: bash
+      working-directory: ${{ github.action_path }}
+      run: |
+        npm install --no-save --no-audit --no-fund --ignore-scripts playwright@1.63.0
+        npx --no-install playwright install --with-deps chromium
+
+    - name: Run PatchTrial
+      id: run
+      shell: bash
+      env:
+        PT_CONFIG: ${{ inputs.config }}
+        PT_REPO: ${{ inputs.repository-path }}
+        PT_BASE: ${{ inputs.base || github.event.pull_request.base.sha }}
+        PT_HEAD: ${{ inputs.head || github.event.pull_request.head.sha }}
+        PT_ISOLATION: ${{ inputs.isolation }}
+        PT_REPEAT: ${{ inputs.repeat }}
+        PT_OUT: ${{ inputs.out }}
+        PT_FAIL_ON: ${{ inputs.fail-on }}
+        PT_BIN: ${{ github.action_path }}/bin/patchtrial.js
+      run: |
+        set +e
+        args=(run --repo "$PT_REPO" --base "$PT_BASE" --head "$PT_HEAD" --out "$PT_OUT" --isolation "$PT_ISOLATION" --repeat "$PT_REPEAT")
+        if [ -n "$PT_CONFIG" ]; then args+=(--config "$PT_CONFIG"); fi
+        node "$PT_BIN" "${args[@]}"
+        code=$?
+        set -e
+        echo "exit-code=$code" >> "$GITHUB_OUTPUT"
+        if [ -f "$PT_OUT/evidence.json" ]; then
+          verdict=$(node -e "process.stdout.write(require(require('path').resolve(process.argv[1])).verdict.status)" "$PT_OUT/evidence.json")
+          echo "verdict=$verdict" >> "$GITHUB_OUTPUT"
+          echo "evidence=$PT_OUT/evidence.json" >> "$GITHUB_OUTPUT"
+          node "$PT_BIN" comment "$PT_OUT/evidence.json" >> "$GITHUB_STEP_SUMMARY" || true
+        else
+          verdict=error
+          echo "verdict=error" >> "$GITHUB_OUTPUT"
+        fi
+        if [ "$PT_FAIL_ON" = "none" ]; then exit 0; fi
+        if [ "$verdict" = "error" ] || [[ ",$PT_FAIL_ON," == *",$verdict,"* ]]; then
+          echo "::error title=PatchTrial::verdict $verdict (exit $code)"
+          exit 1
+        fi
+
+    - name: Upload evidence
+      if: always() && inputs.upload == 'true'
+      uses: actions/upload-artifact@v4
+      with:
+        name: patchtrial-evidence
+        path: ${{ inputs.out }}
+        if-no-files-found: warn
+        retention-days: 14

@@ -1,0 +1,93 @@
+TAP version 13
+# Subtest: suite A
+    # Subtest: inner pass
+    ok 1 - inner pass
+      ---
+      duration_ms: 0.613722
+      type: 'test'
+      ...
+    # Subtest: inner fail
+    not ok 2 - inner fail
+      ---
+      duration_ms: 0.754183
+      type: 'test'
+      location: '/tmp/taps/n.test.js:2:57'
+      failureType: 'testCodeFailure'
+      error: |-
+        Expected values to be strictly equal:
+        
+        1 !== 2
+        
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected: 2
+      actual: 1
+      operator: 'strictEqual'
+      stack: |-
+        TestContext.<anonymous> (/tmp/taps/n.test.js:2:89)
+        Test.runInAsyncScope (node:async_hooks:214:14)
+        Test.run (node:internal/test_runner/test:1047:25)
+        Suite.processPendingSubtests (node:internal/test_runner/test:744:18)
+        Test.postRun (node:internal/test_runner/test:1173:19)
+        Test.run (node:internal/test_runner/test:1101:12)
+        async Promise.all (index 0)
+        async Suite.run (node:internal/test_runner/test:1442:7)
+        async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+      ...
+    # Subtest: deep
+        # Subtest: deeper \# hash
+        ok 1 - deeper \# hash
+          ---
+          duration_ms: 0.140701
+          type: 'test'
+          ...
+        1..1
+    ok 3 - deep
+      ---
+      duration_ms: 0.280336
+      type: 'suite'
+      ...
+    1..3
+not ok 1 - suite A
+  ---
+  duration_ms: 2.698428
+  type: 'suite'
+  location: '/tmp/taps/n.test.js:2:1'
+  failureType: 'subtestsFailed'
+  error: '1 subtest failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# Subtest: top skip
+ok 2 - top skip # SKIP because
+  ---
+  duration_ms: 0.102088
+  type: 'test'
+  ...
+# Subtest: top todo
+ok 3 - top todo # TODO
+  ---
+  duration_ms: 0.059445
+  type: 'test'
+  ...
+# Subtest: parent
+    # Subtest: child ok
+    ok 1 - child ok
+      ---
+      duration_ms: 0.191935
+      type: 'test'
+      ...
+    1..1
+ok 4 - parent
+  ---
+  duration_ms: 0.621058
+  type: 'test'
+  ...
+1..4
+# tests 7
+# suites 2
+# pass 4
+# fail 1
+# cancelled 0
+# skipped 1
+# todo 1
+# duration_ms 54.183954

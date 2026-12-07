@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "name": "checkout with SAVE10",
+  "steps": [
+    { "goto": "/" },
+    { "expectText": { "selector": "#subtotal", "equals": "£68.00" } },
+    { "screenshot": "basket before code" },
+    { "fill": { "selector": "#code", "value": "save10" } },
+    { "click": "#apply" },
+    { "expectText": { "selector": "#message", "equals": "Code SAVE10 applied." } },
+    { "expectText": { "selector": "#discount", "equals": "-£6.80" } },
+    { "expectText": { "selector": "#total", "equals": "£61.20" } },
+    { "screenshot": "basket after SAVE10" }
+  ]
+}

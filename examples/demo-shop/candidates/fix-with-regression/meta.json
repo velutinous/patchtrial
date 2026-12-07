@@ -1,0 +1,2 @@
+{ "branch": "agent/fix-with-regression", "message": "Fix SAVE10 and base free shipping on the discounted total (#12)", "expect": "regression",
+  "summary": "Fixes the discount, but also changes the free-shipping rule from 'at least £50' to 'more than £50 after discount', breaking an existing test." }

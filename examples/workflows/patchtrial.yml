@@ -1,0 +1,55 @@
+# Unprivileged verification job. Runs candidate code from the pull request, so it
+# uses the pull_request trigger (read-only token, no secrets for forks) and never
+# pull_request_target. Copy to .github/workflows/patchtrial.yml.
+name: PatchTrial
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out the pull request (both commits)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false   # no token left in .git/config for candidate code to read
+          path: repo
+
+      - name: Check out the trusted policy from the base branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          persist-credentials: false
+          path: trusted
+          sparse-checkout: |
+            patchtrial.json
+            acceptance
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Verify the change
+        id: patchtrial
+        uses: velutinous/patchtrial@v0.1.0-beta.1
+        with:
+          repository-path: repo
+          config: trusted/patchtrial.json
+          isolation: docker
+          browser: 'false'
+
+      - name: Record the pull request number for the comment job
+        if: always()
+        run: echo "${{ github.event.pull_request.number }}" > pr-number.txt
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: patchtrial-pr
+          path: pr-number.txt

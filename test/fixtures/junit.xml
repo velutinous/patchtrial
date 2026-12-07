@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE x [<!ENTITY xxe SYSTEM "file:///etc/passwd">]>
+<testsuites name="vitest" tests="4" failures="1">
+  <testsuite name="cart.test.ts" tests="4">
+    <testcase classname="cart.test.ts" name="totals &amp; discounts" time="0.004"/>
+    <testcase classname="cart.test.ts" name="rounds &lt;half&gt;" time="0.002">
+      <failure message="expected 5 to be 6"><![CDATA[AssertionError: expected 5 to be 6 &xxe;]]></failure>
+    </testcase>
+    <testcase classname="cart.test.ts" name="skipped one"><skipped/></testcase>
+    <testcase classname="cart.test.ts" name="errors" time="0.1"><error message="boom">TypeError: x</error></testcase>
+  </testsuite>
+</testsuites>
