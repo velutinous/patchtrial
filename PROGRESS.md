@@ -29,20 +29,20 @@ Bugs the tests found and that were fixed before release: artifact links in the H
 
 Demo (`npm run demo`): all five scenarios give their expected, distinct verdicts (verified 0, not verified 1, verification weakened 3, infrastructure failure 4, regression 2).
 
-## Publication state (7 December 2026)
+## Publication state (9 December 2026)
 
-- Public repository created in Chrome under the signed-in account `velutinous`: https://github.com/velutinous/patchtrial (empty so far).
-- The upload goes through GitHub's web upload page in Chrome. The tree is 97 files, under the 100-file limit, so it is one batch. Files are passed into the page as a checksummed gzip archive because this machine cannot drag files from the owner's PC.
-- The static GitHub Pages demo was dropped from this release to keep the browser upload small. The demo is reproducible with `npm run demo`, and the README screenshots are real runs, downscaled.
-- The repository description has typos from dropped keystrokes and needs correcting in About.
-- Release assets are ready: `patchtrial-0.1.0-beta.1.tgz` (sha256 27615f87a217…), `SHA256SUMS`, release notes and launch drafts (not posted).
+- Public repository under the signed-in account `velutinous`: https://github.com/velutinous/patchtrial. Source was uploaded through GitHub's web upload page in Chrome in two commits (99 source files, then 24 demo files). Each of the 99 source files was compared byte for byte with the local tree after upload.
+- CI passed on both commits (7 of 7 jobs: tests on Linux with Node 20, 22 and 24 and on macOS with Node 22, the demo with process and Docker isolation, the Action, and the packed-tarball install).
+- GitHub Pages serves `/docs` from `main`: https://velutinous.github.io/patchtrial/ (a static snapshot of five real demo runs; nothing runs there).
+- Description, website link and topics are set.
+- Release v0.1.0-beta.1 (pre-release) carries `patchtrial-0.1.0-beta.1.tgz` and `SHA256SUMS`.
+- Launch drafts are written and have not been posted.
 
 ## Remaining blockers and unverified items
 
-- The Chrome extension stopped responding mid-upload. The owner's PC must be awake with Chrome open and the extension signed in.
-- Docker isolation has only been exercised in CI, not on this machine.
+- Docker isolation has only been exercised in CI on GitHub-hosted Linux runners, not on a developer machine, macOS or Windows.
 - The npm registry release is not done (no npm account access was granted).
 
 ## Next concrete action
 
-Once Chrome is reachable again: upload the 97 files on the upload page, verify `.github/workflows` arrived, fix the description, add topics, watch CI and fix failures, then create release v0.1.0-beta.1 (pre-release) with the tarball and SHA256SUMS.
+Owner review of the launch drafts. After feedback from first users: the pytest runner from the roadmap.
